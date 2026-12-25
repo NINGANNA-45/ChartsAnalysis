@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Rainfall Analysis Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<h1>Rainfall Analysis Dashboard</h1>
+
+<div class="filter-section">
+    <label for="stateFilter">Select State</label>
+    <select id="stateFilter" onchange="window.location.href='/?state=' + this.value">
+        {% for state in states %}
+        <option value="{{ state }}" {% if state == selected_state %}selected{% endif %}>{{ state }}</option>
+        {% endfor %}
+    </select>
+</div>
+
+<div class="stats">
+    <div class="stat-card">
+        <h3>{{ selected_state }}</h3>
+        <p>Selected State</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>{{ annual_avg }}</h3>
+        <p>Average Annual Rainfall</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>{{ district_count }}</h3>
+        <p>Total Districts</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>{{ wettest_district }}</h3>
+        <p>Wettest District</p>
+    </div>
+</div>
+
+<div class="container">
+
+    <div class="card">
+        <h2>Monthly Rainfall - {{ selected_state }}</h2>
+        <canvas id="monthChart"></canvas>
+    </div>
+
+    <div class="card">
+        <h2>Top 10 Rainiest Districts ({{ selected_state }})</h2>
+        <canvas id="districtChart"></canvas>
+    </div>
+
+</div>
+
+<script>
+
+new Chart(
+document.getElementById("monthChart"),
+{
+type:"line",
+
+data:{
+labels:
+{{ month_labels|tojson }},
+
+datasets:[{
+label:
+"Monthly Rainfall",
+
+data:
+{{ month_values|tojson }}
+}]
+}
+});
+
+new Chart(
+document.getElementById("districtChart"),
+{
+type:"bar",
+
+data:{
+labels:
+{{ district_labels|tojson }},
+
+datasets:[{
+label:
+"Annual Rainfall",
+
+data:
+{{ district_values|tojson }}
+}]
+}
+});
+
+</script>
+
+</body>
+</html>
